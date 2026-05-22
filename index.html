@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pénzügyeim</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #E2DCD3;
+    color: #2A4D3E;
+    min-height: 100vh;
+    padding: 2rem 1rem;
+  }
+  .pu-container { max-width: 900px; margin: 0 auto; }
+  .pu-wrap { background: #FDF8F0; color: #2A4D3E; border-radius: 16px; padding: 1.5rem; box-shadow: 0 2px 12px rgba(42,77,62,0.08); }
+
+  .pu-h1 { font-size: 26px; font-weight: 600; margin: 0; color: #2A4D3E; letter-spacing: -0.5px; }
+  .pu-sub { font-size: 13px; color: #8BA17D; margin: 2px 0 0; }
+
+  .pu-viewtabs { display: inline-flex; background: #E2DCD3; padding: 4px; border-radius: 999px; gap: 2px; }
+  .pu-viewtab { padding: 8px 18px; border-radius: 999px; cursor: pointer; font-size: 13px; border: none; background: transparent; color: #2A4D3E; font-weight: 500; transition: all 0.15s; }
+  .pu-viewtab.active { background: #2A4D3E; color: #FDF8F0; }
+
+  .pu-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem; }
+
+  .pu-monthnav { display: flex; align-items: center; gap: 10px; margin-bottom: 1.25rem; }
+  .pu-navbtn { width: 36px; height: 36px; border-radius: 50%; border: none; background: #E2DCD3; color: #2A4D3E; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 18px; transition: background 0.15s; }
+  .pu-navbtn:hover { background: #CFA043; color: #FDF8F0; }
+  .pu-monthlabel { flex: 1; text-align: center; font-size: 18px; font-weight: 500; color: #2A4D3E; }
+
+  .pu-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 1.5rem; }
+  .pu-stat { background: #FDF8F0; border: 1px solid #E2DCD3; border-radius: 12px; padding: 16px 18px; }
+  .pu-stat-label { font-size: 12px; color: #8BA17D; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 500; }
+  .pu-stat-val { font-size: 24px; font-weight: 500; margin-top: 6px; color: #2A4D3E; letter-spacing: -0.5px; }
+  .pu-stat-val.pos { color: #2A4D3E; }
+  .pu-stat-val.neg { color: #B76E55; }
+
+  .pu-form { display: grid; grid-template-columns: 100px 1fr 120px 120px 120px 44px; gap: 8px; margin-bottom: 1.25rem; align-items: center; background: #FDF8F0; padding: 12px; border-radius: 12px; border: 1px solid #E2DCD3; }
+  .pu-form input, .pu-form select { background: #FDF8F0; border: 1px solid #E2DCD3; border-radius: 8px; padding: 8px 10px; font-size: 13px; color: #2A4D3E; font-family: inherit; height: 38px; width: 100%; }
+  .pu-form input:focus, .pu-form select:focus { outline: none; border-color: #CFA043; box-shadow: 0 0 0 2px rgba(207,160,67,0.15); }
+  .pu-form input::placeholder { color: #8BA17D; opacity: 0.7; }
+  .pu-addbtn { width: 38px; height: 38px; border-radius: 8px; background: #2A4D3E; color: #FDF8F0; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 18px; transition: background 0.15s; }
+  .pu-addbtn:hover { background: #CFA043; }
+
+  .pu-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-radius: 10px; background: #FDF8F0; border: 1px solid #E2DCD3; margin-bottom: 6px; transition: border-color 0.15s; }
+  .pu-row:hover { border-color: #CFA043; }
+  .pu-row-left { display: flex; gap: 8px; align-items: center; min-width: 0; flex: 1; }
+  .pu-pill { font-size: 10px; padding: 3px 8px; border-radius: 999px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.3px; white-space: nowrap; }
+  .pu-pill-in { background: #8BA17D; color: #FDF8F0; }
+  .pu-pill-out { background: #B76E55; color: #FDF8F0; }
+  .pu-catpill { font-size: 11px; padding: 3px 8px; border-radius: 6px; background: #E2DCD3; color: #2A4D3E; white-space: nowrap; }
+  .pu-desc { font-size: 14px; color: #2A4D3E; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pu-date { font-size: 12px; color: #8BA17D; white-space: nowrap; }
+  .pu-amount { font-size: 15px; font-weight: 500; white-space: nowrap; }
+  .pu-amount.in { color: #2A4D3E; }
+  .pu-amount.out { color: #B76E55; }
+  .pu-del { background: transparent; border: none; color: #8BA17D; cursor: pointer; font-size: 18px; padding: 4px; border-radius: 4px; transition: all 0.15s; }
+  .pu-del:hover { color: #B76E55; background: rgba(183,110,85,0.1); }
+
+  .pu-empty { text-align: center; color: #8BA17D; font-size: 13px; padding: 2rem 0; font-style: italic; }
+  .pu-section-title { font-size: 18px; font-weight: 500; color: #2A4D3E; margin: 0 0 4px; }
+  .pu-section-desc { font-size: 13px; color: #8BA17D; margin: 0 0 1rem; }
+
+  .pu-chart-card { background: #FDF8F0; border: 1px solid #E2DCD3; border-radius: 12px; padding: 1rem; margin-bottom: 1rem; }
+
+  .pu-breakdown-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-bottom: 1px solid #E2DCD3; font-size: 13px; }
+  .pu-breakdown-row:last-child { border-bottom: none; }
+  .pu-breakdown-dot { width: 10px; height: 10px; border-radius: 3px; }
+
+  .pu-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid #E2DCD3; flex-wrap: wrap; }
+  .pu-btn { padding: 10px 16px; border-radius: 8px; font-size: 13px; cursor: pointer; font-family: inherit; transition: all 0.15s; display: inline-flex; align-items: center; gap: 6px; font-weight: 500; border: none; }
+  .pu-btn-ghost { background: transparent; border: 1px solid #E2DCD3; color: #8BA17D; }
+  .pu-btn-ghost:hover { color: #B76E55; border-color: #B76E55; }
+  .pu-btn-primary { background: #CFA043; border: 1px solid #CFA043; color: #FDF8F0; }
+  .pu-btn-primary:hover { background: #2A4D3E; border-color: #2A4D3E; }
+
+  .pu-toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px); background: #2A4D3E; color: #FDF8F0; padding: 12px 20px; border-radius: 10px; font-size: 14px; opacity: 0; transition: all 0.25s; pointer-events: none; z-index: 100; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+  .pu-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 640px) {
+    body { padding: 1rem 0.5rem; }
+    .pu-wrap { padding: 1rem; }
+    .pu-stats { grid-template-columns: 1fr; }
+    .pu-form { grid-template-columns: 1fr 1fr; }
+    .pu-form > * { grid-column: span 1; }
+    .pu-form #pu-desc { grid-column: span 2; }
+    .pu-form #pu-add { grid-column: span 2; width: 100%; }
+    .pu-header { flex-direction: column; align-items: stretch; }
+    .pu-viewtabs { justify-content: center; }
+  }
+</style>
+</head>
+<body>
+<div class="pu-container">
+  <div class="pu-wrap">
+
+    <div class="pu-header">
+      <div>
+        <h1 class="pu-h1">Pénzügyeim</h1>
+        <p class="pu-sub">Bevételek, kiadások és trendek</p>
+      </div>
+      <div class="pu-viewtabs">
+        <button class="pu-viewtab active" data-view="month">Hónap</button>
+        <button class="pu-viewtab" data-view="trend">Trend</button>
+        <button class="pu-viewtab" data-view="cats">Kategóriák</button>
+      </div>
+    </div>
+
+    <div id="pu-view-month">
+      <div class="pu-monthnav">
+        <button class="pu-navbtn" data-month-nav="prev"><i class="ti ti-chevron-left"></i></button>
+        <div id="pu-month-label" class="pu-monthlabel">—</div>
+        <button class="pu-navbtn" data-month-nav="next"><i class="ti ti-chevron-right"></i></button>
+      </div>
+
+      <div class="pu-stats">
+        <div class="pu-stat">
+          <div class="pu-stat-label">Bevétel</div>
+          <div id="pu-sum-in" class="pu-stat-val pos">0 Ft</div>
+        </div>
+        <div class="pu-stat">
+          <div class="pu-stat-label">Kiadás</div>
+          <div id="pu-sum-out" class="pu-stat-val neg">0 Ft</div>
+        </div>
+        <div class="pu-stat" style="background: #2A4D3E;">
+          <div class="pu-stat-label" style="color: #CFA043;">Egyenleg</div>
+          <div id="pu-sum-bal" class="pu-stat-val" style="color: #FDF8F0;">0 Ft</div>
+        </div>
+      </div>
+
+      <div class="pu-form">
+        <select id="pu-type">
+          <option value="in">Bevétel</option>
+          <option value="out" selected>Kiadás</option>
+        </select>
+        <input id="pu-desc" type="text" placeholder="Leírás" />
+        <select id="pu-cat"></select>
+        <input id="pu-amount" type="number" placeholder="Összeg" min="0" step="1" />
+        <input id="pu-date" type="date" />
+        <button id="pu-add" class="pu-addbtn" aria-label="Hozzáadás"><i class="ti ti-plus"></i></button>
+      </div>
+
+      <div id="pu-list"></div>
+    </div>
+
+    <div id="pu-view-trend" style="display: none;">
+      <h2 class="pu-section-title">Havi trend</h2>
+      <p class="pu-section-desc">Bevételek, kiadások és egyenleg időbeli alakulása</p>
+      <div class="pu-chart-card">
+        <div style="position: relative; height: 300px;">
+          <canvas id="pu-chart-trend"></canvas>
+        </div>
+      </div>
+      <div id="pu-trend-empty" class="pu-empty" style="display: none;">Még nincs adat a trend megjelenítéséhez</div>
+    </div>
+
+    <div id="pu-view-cats" style="display: none;">
+      <div class="pu-monthnav">
+        <button class="pu-navbtn" data-month-nav="prev"><i class="ti ti-chevron-left"></i></button>
+        <div id="pu-cat-month-label" class="pu-monthlabel">—</div>
+        <button class="pu-navbtn" data-month-nav="next"><i class="ti ti-chevron-right"></i></button>
+      </div>
+      <p class="pu-section-desc">Kiadások kategória szerinti megoszlása</p>
+      <div class="pu-chart-card">
+        <div style="position: relative; height: 260px;">
+          <canvas id="pu-chart-cats"></canvas>
+        </div>
+      </div>
+      <div id="pu-cat-breakdown" class="pu-chart-card" style="padding: 4px 8px;"></div>
+      <div id="pu-cats-empty" class="pu-empty" style="display: none;">Nincs kiadás ebben a hónapban</div>
+    </div>
+
+    <div class="pu-actions">
+      <button id="pu-import" class="pu-btn pu-btn-ghost"><i class="ti ti-upload"></i>Import (JSON)</button>
+      <button id="pu-backup" class="pu-btn pu-btn-ghost"><i class="ti ti-database-export"></i>Mentés (JSON)</button>
+      <button id="pu-clear-month" class="pu-btn pu-btn-ghost"><i class="ti ti-trash"></i>Hónap törlése</button>
+      <button id="pu-export" class="pu-btn pu-btn-primary"><i class="ti ti-file-spreadsheet"></i>Excel export</button>
+    </div>
+
+  </div>
+</div>
+
+<input type="file" id="pu-import-file" accept=".json" style="display: none;">
+<div id="pu-toast" class="pu-toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script>
+(function() {
+  const STORAGE_KEY = 'penzugyeim:tranzakciok';
+  const MONTHS_HU = ['január','február','március','április','május','június','július','augusztus','szeptember','október','november','december'];
+  const CATS_OUT = ['Élelmiszer','Lakhatás','Közlekedés','Rezsi','Szórakozás','Egészség','Ruházat','Egyéb'];
+  const CATS_IN = ['Fizetés','Bónusz','Ajándék','Egyéb'];
+  const CAT_COLORS = {
+    'Élelmiszer': '#8BA17D','Lakhatás': '#2A4D3E','Közlekedés': '#CFA043','Rezsi': '#B76E55',
+    'Szórakozás': '#D4A574','Egészség': '#5C7A6B','Ruházat': '#A88B5C','Egyéb': '#9B8B7A'
+  };
+  const C_DARK='#2A4D3E', C_GOLD='#CFA043', C_SAGE='#8BA17D', C_SAND='#E2DCD3', C_CREAM='#FDF8F0', C_TERRA='#B76E55';
+
+  let transactions = [];
+  let currentDate = new Date();
+  let currentView = 'month';
+  let chartTrend = null, chartCats = null;
+
+  function loadData() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        transactions = JSON.parse(raw);
+        transactions.forEach(t => { if (!t.category) t.category = 'Egyéb'; });
+      }
+    } catch (e) { transactions = []; }
+    populateCats();
+    render();
+  }
+  function saveData() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions)); }
+    catch (e) { toast('Mentés sikertelen: ' + e.message); }
+  }
+
+  function fmtFt(n) { return Math.round(n).toLocaleString('hu-HU') + ' Ft'; }
+  function monthKey(d) { return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0'); }
+  function txMonthKey(t) { return t.date.slice(0,7); }
+  function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+  function toast(msg) {
+    const el = document.getElementById('pu-toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove('show'), 2800);
+  }
+
+  function populateCats() {
+    const sel = document.getElementById('pu-cat');
+    const type = document.getElementById('pu-type').value;
+    const cats = type === 'in' ? CATS_IN : CATS_OUT;
+    sel.innerHTML = cats.map(c => '<option value="'+c+'">'+c+'</option>').join('');
+  }
+
+  function render() {
+    document.getElementById('pu-view-month').style.display = currentView === 'month' ? 'block' : 'none';
+    document.getElementById('pu-view-trend').style.display = currentView === 'trend' ? 'block' : 'none';
+    document.getElementById('pu-view-cats').style.display = currentView === 'cats' ? 'block' : 'none';
+    if (currentView === 'month') renderMonth();
+    else if (currentView === 'trend') renderTrend();
+    else if (currentView === 'cats') renderCats();
+  }
+
+  function renderMonth() {
+    const y = currentDate.getFullYear(), m = currentDate.getMonth();
+    document.getElementById('pu-month-label').textContent = y + '. ' + MONTHS_HU[m];
+    const key = monthKey(currentDate);
+    const monthTx = transactions.filter(t => txMonthKey(t) === key).sort((a,b) => b.date.localeCompare(a.date));
+    const sumIn = monthTx.filter(t=>t.type==='in').reduce((s,t)=>s+t.amount,0);
+    const sumOut = monthTx.filter(t=>t.type==='out').reduce((s,t)=>s+t.amount,0);
+    const bal = sumIn - sumOut;
+    document.getElementById('pu-sum-in').textContent = fmtFt(sumIn);
+    document.getElementById('pu-sum-out').textContent = fmtFt(sumOut);
+    document.getElementById('pu-sum-bal').textContent = fmtFt(bal);
+
+    const list = document.getElementById('pu-list');
+    if (monthTx.length === 0) {
+      list.innerHTML = '<div class="pu-empty">Még nincs tranzakció ebben a hónapban</div>';
+    } else {
+      list.innerHTML = monthTx.map(t => {
+        const isIn = t.type === 'in';
+        return '<div class="pu-row">'
+          + '<div class="pu-row-left">'
+          + '<span class="pu-pill ' + (isIn ? 'pu-pill-in' : 'pu-pill-out') + '">' + (isIn ? 'Be' : 'Ki') + '</span>'
+          + '<span class="pu-catpill">'+escapeHtml(t.category||'Egyéb')+'</span>'
+          + '<span class="pu-desc">'+escapeHtml(t.desc)+'</span>'
+          + '<span class="pu-date">'+t.date+'</span>'
+          + '</div>'
+          + '<div style="display: flex; gap: 8px; align-items: center;">'
+          + '<span class="pu-amount ' + (isIn ? 'in' : 'out') + '">' + (isIn ? '+' : '−') + ' ' + fmtFt(t.amount) + '</span>'
+          + '<button class="pu-del" data-id="'+t.id+'" aria-label="Törlés"><i class="ti ti-x"></i></button>'
+          + '</div></div>';
+      }).join('');
+      list.querySelectorAll('.pu-del').forEach(btn => btn.addEventListener('click', () => deleteTx(btn.dataset.id)));
+    }
+  }
+
+  function renderTrend() {
+    const byMonth = {};
+    transactions.forEach(t => {
+      const k = txMonthKey(t);
+      if (!byMonth[k]) byMonth[k] = { in: 0, out: 0 };
+      byMonth[k][t.type] += t.amount;
+    });
+    const keys = Object.keys(byMonth).sort();
+    document.getElementById('pu-trend-empty').style.display = keys.length === 0 ? 'block' : 'none';
+    if (keys.length === 0) { if (chartTrend) { chartTrend.destroy(); chartTrend = null; } return; }
+    const labels = keys.map(k => { const [y,m] = k.split('-'); return y.slice(2) + ". " + MONTHS_HU[parseInt(m)-1].slice(0,3); });
+    const inData = keys.map(k => byMonth[k].in);
+    const outData = keys.map(k => byMonth[k].out);
+    const balData = keys.map(k => byMonth[k].in - byMonth[k].out);
+    if (chartTrend) chartTrend.destroy();
+    const ctx = document.getElementById('pu-chart-trend').getContext('2d');
+    chartTrend = new Chart(ctx, {
+      type: 'bar',
+      data: { labels: labels, datasets: [
+        { label: 'Bevétel', data: inData, backgroundColor: C_SAGE, borderRadius: 4, order: 2 },
+        { label: 'Kiadás', data: outData, backgroundColor: C_TERRA, borderRadius: 4, order: 2 },
+        { label: 'Egyenleg', data: balData, type: 'line', borderColor: C_GOLD, backgroundColor: C_GOLD, tension: 0.3, borderWidth: 2.5, pointRadius: 4, pointBackgroundColor: C_GOLD, order: 1 }
+      ]},
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: {
+          legend: { labels: { color: C_DARK, font: { size: 12, family: 'inherit' }, usePointStyle: true, pointStyle: 'circle' } },
+          tooltip: { backgroundColor: C_DARK, titleColor: C_CREAM, bodyColor: C_CREAM, borderColor: C_GOLD, borderWidth: 1,
+            callbacks: { label: c => c.dataset.label + ': ' + fmtFt(c.parsed.y) } }
+        },
+        scales: {
+          x: { ticks: { color: C_SAGE, font: { family: 'inherit' } }, grid: { display: false }, border: { color: C_SAND } },
+          y: { ticks: { color: C_SAGE, font: { family: 'inherit' }, callback: v => Math.round(v/1000) + 'e' }, grid: { color: C_SAND }, border: { display: false } }
+        }
+      }
+    });
+  }
+
+  function renderCats() {
+    const y = currentDate.getFullYear(), m = currentDate.getMonth();
+    document.getElementById('pu-cat-month-label').textContent = y + '. ' + MONTHS_HU[m];
+    const key = monthKey(currentDate);
+    const monthOut = transactions.filter(t => txMonthKey(t) === key && t.type === 'out');
+    document.getElementById('pu-cats-empty').style.display = monthOut.length === 0 ? 'block' : 'none';
+    document.getElementById('pu-cat-breakdown').innerHTML = '';
+    if (monthOut.length === 0) { if (chartCats) { chartCats.destroy(); chartCats = null; } return; }
+    const byCat = {};
+    monthOut.forEach(t => { const c = t.category || 'Egyéb'; byCat[c] = (byCat[c] || 0) + t.amount; });
+    const cats = Object.keys(byCat).sort((a,b) => byCat[b] - byCat[a]);
+    const values = cats.map(c => byCat[c]);
+    const total = values.reduce((s,v)=>s+v,0);
+    const colors = cats.map(c => CAT_COLORS[c] || C_SAGE);
+    if (chartCats) chartCats.destroy();
+    const ctx = document.getElementById('pu-chart-cats').getContext('2d');
+    chartCats = new Chart(ctx, {
+      type: 'doughnut',
+      data: { labels: cats, datasets: [{ data: values, backgroundColor: colors, borderColor: C_CREAM, borderWidth: 3 }] },
+      options: { responsive: true, maintainAspectRatio: false, cutout: '65%',
+        plugins: {
+          legend: { position: 'right', labels: { color: C_DARK, font: { size: 12, family: 'inherit' }, padding: 10, boxWidth: 10, usePointStyle: true, pointStyle: 'circle' } },
+          tooltip: { backgroundColor: C_DARK, titleColor: C_CREAM, bodyColor: C_CREAM, borderColor: C_GOLD, borderWidth: 1,
+            callbacks: { label: c => c.label + ': ' + fmtFt(c.parsed) + ' (' + Math.round(c.parsed/total*100) + '%)' } }
+        }
+      }
+    });
+    document.getElementById('pu-cat-breakdown').innerHTML = cats.map((c,i) => {
+      const pct = Math.round(byCat[c]/total*100);
+      return '<div class="pu-breakdown-row">'
+        + '<div style="display: flex; gap: 10px; align-items: center;">'
+        + '<span class="pu-breakdown-dot" style="background: '+colors[i]+';"></span>'
+        + '<span style="color: '+C_DARK+'; font-weight: 500;">'+escapeHtml(c)+'</span>'
+        + '<span style="color: '+C_SAGE+'; font-size: 12px;">'+pct+'%</span></div>'
+        + '<span style="font-weight: 500; color: '+C_DARK+';">'+fmtFt(byCat[c])+'</span></div>';
+    }).join('');
+  }
+
+  function addTx() {
+    const type = document.getElementById('pu-type').value;
+    const desc = document.getElementById('pu-desc').value.trim();
+    const category = document.getElementById('pu-cat').value;
+    const amount = parseFloat(document.getElementById('pu-amount').value);
+    const date = document.getElementById('pu-date').value;
+    if (!desc || !amount || amount <= 0 || !date) { toast('Tölts ki minden mezőt'); return; }
+    transactions.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2,6), type, desc, category, amount, date });
+    document.getElementById('pu-desc').value = '';
+    document.getElementById('pu-amount').value = '';
+    saveData(); render();
+    toast('Hozzáadva');
+  }
+
+  function deleteTx(id) { transactions = transactions.filter(t => t.id !== id); saveData(); render(); }
+
+  function clearMonth() {
+    const key = monthKey(currentDate);
+    if (!transactions.some(t => txMonthKey(t) === key)) { toast('Nincs törölhető tétel'); return; }
+    if (!confirm('Biztosan törlöd az ebben a hónapban szereplő összes tranzakciót?')) return;
+    transactions = transactions.filter(t => txMonthKey(t) !== key);
+    saveData(); render();
+    toast('Hónap törölve');
+  }
+
+  function downloadFile(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 100);
+  }
+
+  function exportExcel() {
+    if (transactions.length === 0) { toast('Nincs exportálható tranzakció'); return; }
+    const wb = XLSX.utils.book_new();
+    const byMonth = {};
+    transactions.forEach(t => {
+      const k = txMonthKey(t);
+      if (!byMonth[k]) byMonth[k] = [];
+      byMonth[k].push(t);
+    });
+    const monthKeys = Object.keys(byMonth).sort();
+
+    const summary = [['Hónap','Bevétel','Kiadás','Egyenleg']];
+    let totalIn = 0, totalOut = 0;
+    monthKeys.forEach(k => {
+      const txs = byMonth[k];
+      const sIn = txs.filter(t=>t.type==='in').reduce((s,t)=>s+t.amount,0);
+      const sOut = txs.filter(t=>t.type==='out').reduce((s,t)=>s+t.amount,0);
+      totalIn += sIn; totalOut += sOut;
+      const [yy, mm] = k.split('-');
+      summary.push([yy + '. ' + MONTHS_HU[parseInt(mm)-1], sIn, sOut, sIn - sOut]);
+    });
+    summary.push(['Összesen', totalIn, totalOut, totalIn - totalOut]);
+    const wsSum = XLSX.utils.aoa_to_sheet(summary);
+    wsSum['!cols'] = [{wch:20},{wch:14},{wch:14},{wch:14}];
+    XLSX.utils.book_append_sheet(wb, wsSum, 'Összesítő');
+
+    const catSum = {};
+    transactions.forEach(t => {
+      const key = (t.type === 'in' ? 'Bevétel - ' : 'Kiadás - ') + (t.category || 'Egyéb');
+      catSum[key] = (catSum[key] || 0) + t.amount;
+    });
+    const catData = [['Kategória','Összeg (Ft)']];
+    Object.keys(catSum).sort().forEach(k => catData.push([k, catSum[k]]));
+    const wsCat = XLSX.utils.aoa_to_sheet(catData);
+    wsCat['!cols'] = [{wch:28},{wch:14}];
+    XLSX.utils.book_append_sheet(wb, wsCat, 'Kategóriák');
+
+    monthKeys.forEach(k => {
+      const [yy, mm] = k.split('-');
+      const sheetName = yy + '-' + MONTHS_HU[parseInt(mm)-1].slice(0,3);
+      const data = [['Dátum','Típus','Kategória','Leírás','Összeg (Ft)']];
+      byMonth[k].sort((a,b)=>a.date.localeCompare(b.date)).forEach(t => {
+        data.push([t.date, t.type==='in'?'Bevétel':'Kiadás', t.category||'Egyéb', t.desc, t.type==='in'?t.amount:-t.amount]);
+      });
+      const sIn = byMonth[k].filter(t=>t.type==='in').reduce((s,t)=>s+t.amount,0);
+      const sOut = byMonth[k].filter(t=>t.type==='out').reduce((s,t)=>s+t.amount,0);
+      data.push([]); data.push(['','','','Bevétel összesen', sIn]);
+      data.push(['','','','Kiadás összesen', sOut]);
+      data.push(['','','','Egyenleg', sIn - sOut]);
+      const ws = XLSX.utils.aoa_to_sheet(data);
+      ws['!cols'] = [{wch:12},{wch:10},{wch:14},{wch:30},{wch:14}];
+      XLSX.utils.book_append_sheet(wb, ws, sheetName);
+    });
+
+    const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+    const blob = new Blob([wbout], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    downloadFile(blob, 'penzugyeim.xlsx');
+    toast('Excel fájl letöltve');
+  }
+
+  function backupJson() {
+    if (transactions.length === 0) { toast('Nincs menthető adat'); return; }
+    const blob = new Blob([JSON.stringify(transactions, null, 2)], { type: 'application/json' });
+    const ts = new Date().toISOString().slice(0,10);
+    downloadFile(blob, 'penzugyeim-backup-' + ts + '.json');
+    toast('Mentés letöltve');
+  }
+
+  function importJson(file) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const data = JSON.parse(e.target.result);
+        if (!Array.isArray(data)) throw new Error('Hibás formátum');
+        if (!confirm('Az import felülírja a jelenlegi adataidat. Folytatod?')) return;
+        transactions = data.map(t => ({
+          id: t.id || Date.now().toString(36) + Math.random().toString(36).slice(2,6),
+          type: t.type === 'in' ? 'in' : 'out',
+          desc: String(t.desc || ''),
+          category: t.category || 'Egyéb',
+          amount: parseFloat(t.amount) || 0,
+          date: t.date || new Date().toISOString().slice(0,10)
+        }));
+        saveData(); render();
+        toast('Import sikeres: ' + transactions.length + ' tétel');
+      } catch (err) {
+        toast('Import hiba: ' + err.message);
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  document.getElementById('pu-add').addEventListener('click', addTx);
+  document.getElementById('pu-type').addEventListener('change', populateCats);
+  document.getElementById('pu-export').addEventListener('click', exportExcel);
+  document.getElementById('pu-backup').addEventListener('click', backupJson);
+  document.getElementById('pu-clear-month').addEventListener('click', clearMonth);
+  document.getElementById('pu-import').addEventListener('click', () => document.getElementById('pu-import-file').click());
+  document.getElementById('pu-import-file').addEventListener('change', (e) => {
+    if (e.target.files[0]) { importJson(e.target.files[0]); e.target.value = ''; }
+  });
+  document.querySelectorAll('[data-month-nav="prev"]').forEach(b => b.addEventListener('click', () => {
+    currentDate = new Date(currentDate.getFullYear(), currentDate.getMonth()-1, 1); render();
+  }));
+  document.querySelectorAll('[data-month-nav="next"]').forEach(b => b.addEventListener('click', () => {
+    currentDate = new Date(currentDate.getFullYear(), currentDate.getMonth()+1, 1); render();
+  }));
+  document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => {
+    currentView = b.dataset.view;
+    document.querySelectorAll('[data-view]').forEach(x => x.classList.toggle('active', x === b));
+    render();
+  }));
+  document.getElementById('pu-amount').addEventListener('keydown', e => { if (e.key === 'Enter') addTx(); });
+  document.getElementById('pu-desc').addEventListener('keydown', e => { if (e.key === 'Enter') addTx(); });
+
+  document.getElementById('pu-date').value = new Date().toISOString().slice(0,10);
+  loadData();
+})();
+</script>
+</body>
+</html>
